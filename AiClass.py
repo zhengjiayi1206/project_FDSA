@@ -8,7 +8,7 @@ class AiClient:
         self,
         OPENROUTER_API_BASE="https://dashscope.aliyuncs.com/compatible-mode/v1",
         OPENAI_API_KEY="sk-dfb5d9295ee94adeafc438d18c7d4900",
-        AGENT_MODEL_NAME="qwen3-max",
+        AGENT_MODEL_NAME="qwen-flash-2025-07-28",
     ):
         self.api_key = OPENAI_API_KEY
         self.model_name = AGENT_MODEL_NAME

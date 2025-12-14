@@ -10,13 +10,23 @@ from openai import OpenAI
 BASE = os.path.dirname(os.path.abspath(__file__))
 SERVER = [sys.executable, os.path.join(BASE, "mcp_server.py")]  # mcp file path
 
-# build llm client
-MODEL = os.getenv("LLM_MODEL", "qwen-turbo")  # model name
+# # build llm client
+# MODEL = os.getenv("LLM_MODEL", "qwen-plus")  # model name
+# # normal model
+# client = OpenAI(
+#     api_key=os.getenv("ALIYUN_API_KEY"), # api_key
+#     base_url=os.getenv(
+#         "OPENAI_BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1"
+#     ),
+# )
+
+#----------------------------------------------------------------------------------------------------------------------
+
+MODEL = os.getenv("LLM_MODEL", "qlora")  # model name
+# fine-tune model
 client = OpenAI(
-    api_key=os.getenv("ALIYUN_API_KEY"), # api_key
-    base_url=os.getenv(
-        "OPENAI_BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1"
-    ),
+    api_key="dummy-key",  # 可以随便写，比如 "local"
+    base_url="http://127.0.0.1:6006/v1",  # 指向本地SSH隧道转发端口
 )
 
 
@@ -138,12 +148,45 @@ async def chat_with_mcp(user_prompt: str):
                 print("messages:\n", re.sub(r"\s+", "", str(messages)))
                 print("-" * 50)
 
+                # resp = client.chat.completions.create(
+                #     model=MODEL,
+                #     messages=messages,
+                #     # tools=tools_for_model,
+                #     # tool_choice="auto",
+                #     # tool_choice={"type": "function", "function": {"name": "query_law"}}
+                #     max_tokens=500,      # 限制最多输出 500 tokens
+                #     temperature=0.7,     # （可选）控制随机性
+                #     top_p=0.9,           # （可选）控制 nucleus sampling
+                # )
+                
+                
+                
                 resp = client.chat.completions.create(
-                    model=MODEL,
-                    messages=messages,
-                    tools=tools_for_model,
-                    tool_choice="auto",
+                    model=MODEL,   # 或你自己的 MODEL
+                    messages=[
+                        {"role": "system", "content": "You are a helpful laywer."},
+                        {"role": "user", "content": "妈妈被劫持，如何正当防卫自身权益"}
+                    ],
+                    max_tokens=500,
+                    temperature=0.7,
+                    top_p=0.9,
                 )
+                print("llm response:")
+                text = resp.choices[0].message.content
+
+                # 找出“你好”出现的位置
+                first = text.find("你好")
+                second = text.find("你好", first + 2)
+
+                # 如果存在第二个“你好”，截取它之前的内容
+                if second != -1:
+                    result = text[:second]
+                else:
+                    result = text  # 如果没有第二个“你好”，就返回全文
+
+                print(result)
+                
+                
                 print("-" * 50)
                 print("MCP response:", resp)
                 print("-" * 50)
@@ -170,6 +213,7 @@ async def chat_with_mcp(user_prompt: str):
                 messages.append(assistant_msg)
 
                 if not tool_calls:
+                    print("llm response:")
                     print(msg.content)
                     break
 
@@ -190,5 +234,5 @@ async def chat_with_mcp(user_prompt: str):
 
 if __name__ == "__main__":
     # 示例：让模型用 MCP 的法律检索资源与工具
-    prompt = "根据中华人民共和国刑法，主要讲了什么"
+    prompt = "妈妈被劫持，如何正当防卫自身权益"
     asyncio.run(chat_with_mcp(prompt))

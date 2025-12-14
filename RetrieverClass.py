@@ -303,19 +303,30 @@ class Retriever:
 
 
 if __name__ == "__main__":
+    
+    
     retriever = asyncio.run(Retriever.create("./knowledge_files/中华人民共和国刑法_20201226.docx"))
+    # 统计各类数量
+    types = ["summary", "partial_summary", "segment", "chunk"]
 
-    # retriever.split()
-    # retriever.get_embedding()
-    df = retriever.query("把你妈杀了",type="summary")
-    print(df)
-    res = retriever.collection.query(
-                query_texts="你好",
-                n_results= 1,
-                where={"type": "summary"},  # 只搜分段
-                include=["metadatas", "distances", "documents"],
-            )
-    print(res)
+    for t in types:
+        data = retriever.collection.get(
+            where={"type": t},
+            include=[]  # 不需要 documents 或 embeddings
+        )
+        print(f"type={t}   count={len(data['ids'])}")
+    # # retriever.split()
+    # # retriever.get_embedding()
+    # df = retriever.query("把你妈杀了",type="summary")
+    # print(df)
+    # res = retriever.collection.query(
+    #             query_texts="你好",
+    #             n_results= 1,
+    #             where={"type": "summary"},  # 只搜分段
+    #             include=["metadatas", "distances", "documents"],
+    #         )
+    # print(res)
+    
     # data = retriever.collection.get(
     #     where={"type": "segment"},
     #     include=["documents", "metadatas"],   # 如需向量再加 "embeddings"
