@@ -10,7 +10,7 @@ import os
 from AiClass import AiClient
 import asyncio
 
-api_key = "sk-dfb5d9295ee94adeafc438d18c7d4900"
+api_key = os.getenv("ALIYUN_APIKEY")
 
 
 class Retriever:

@@ -7,7 +7,7 @@ class AiClient:
     def __init__(
         self,
         OPENROUTER_API_BASE="https://dashscope.aliyuncs.com/compatible-mode/v1",
-        OPENAI_API_KEY="sk-dfb5d9295ee94adeafc438d18c7d4900",
+        OPENAI_API_KEY=os.getenv("ALIYUN_APIKEY"),
         AGENT_MODEL_NAME="qwen-flash-2025-07-28",
     ):
         self.api_key = OPENAI_API_KEY
@@ -40,7 +40,7 @@ from openai import OpenAI
 class EmbeddingClient:
     def __init__(self):
         self.client = OpenAI(
-            api_key="sk-dfb5d9295ee94adeafc438d18c7d4900",
+            api_key=os.getenv("ALIYUN_APIKEY"),
             base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
         )
 
